@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 15px;
+            transform: scaleX(-1);
+        }
+
+        #capturedImage {
+            width: 100%;
+            height: auto;
+            display: none;
+            border-radius: 15px;
+            border: 4px solid #667eea;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #55efc4;
+            color: #00b894;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 15px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+        }
+
+        .attendance-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .attendance-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.5s ease-out;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .attendance-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .student-name {
+            font-weight: bold;
+            color: #2d3436;
+            font-size: 1.1rem;
+        }
+
+        .timestamp {
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b2bec3;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .main-content { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.5rem; }
+            .subtitle { font-size: 0.9rem; }
+            button, input { padding: 12px; font-size: 0.9rem; }
+        }
+
+        .attendance-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .attendance-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .attendance-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👤 Face Recognition Attendance System</h1>
+            <p class="subtitle">Smart Attendance with Instant Capture</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="card">
+                <h2>📹 Camera & Registration</h2>
+                
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <img id="capturedImage" alt="Captured Face">
+                </div>
+
+                <div id="status" class="status">
+                    ✅ Camera Ready
+                </div>
+
+                <div class="controls">
+                    <input type="text" id="studentName" placeholder="Enter student name" />
+                    <button onclick="captureAndRegister()">📸 Capture & Register Face</button>
+                    <button class="secondary" onclick="captureAndMark()">✅ Capture & Mark Attendance</button>
+                    <button class="danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                </div>
+            </div>
+
+            <!-- Attendance Records Section -->
+            <div class="card">
+                <h2>📋 Attendance Records</h2>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPresent">0</div>
+                        <div class="stat-label">Present Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalRegistered">0</div>
+                        <div class="stat-label">Registered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todayDate">--</div>
+                        <div class="stat-label">Date</div>
+                    </div>
+                </div>
+
+                <div class="attendance-list" id="attendanceList">
+                    <div class="empty-state">No attendance records yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const capturedImage = document.getElementById('capturedImage');
+        const statusEl = document.getElementById('status');
+        const attendanceListEl = document.getElementById('attendanceList');
+        
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+
+        // Start camera
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                video.srcObject = stream;
+                statusEl.textContent = '✅ Camera Ready';
+            } catch (err) {
+                statusEl.textContent = '❌ Camera access denied!';
+                statusEl.style.background = '#ff7675';
+                statusEl.style.color = '#fff';
+                alert('Please allow camera access to use this system!');
+            }
+        }
+
+        // Capture image from video
+        function captureImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.8);
+        }
+
+        // Show captured image temporarily
+        function showCapturedImage(imageData) {
+            capturedImage.src = imageData;
+            capturedImage.style.display = 'block';
+            video.style.display = 'none';
+            
+            setTimeout(() => {
+                capturedImage.style.display = 'none';
+                video.style.display = 'block';
+            }, 2000);
+        }
+
+        // Capture and register new student
+        function captureAndRegister() {
+            const name = document.getElementById('studentName').value.trim();
+            
+            if (!name) {
+                alert('❌ Please enter a student name!');
+                return;
+            }
+
+            // Check if already registered
+            const existing = students.find(s => s.name.toLowerCase() === name.toLowerCase());
+            if (existing) {
+                alert(`❌ ${name} is already registered!`);
+                return;
+            }
+
+            // Capture image
+            const imageData = captureImage();
+            
+            // Create unique ID
+            const id = Date.now().toString();
+            
+            // Save student
+            students.push({
+                id: id,
+                name: name,
+                image: imageData,
+                registeredDate: new Date().toLocaleDateString(),
+                registeredTime: new Date().toLocaleTimeString()
+            });
+
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            showCapturedImage(imageData);
+            statusEl.textContent = `✅ ${name} registered successfully!`;
+            statusEl.style.background = '#55efc4';
+            
+            document.getElementById('studentName').value = '';
+            updateDisplay();
+            
+            setTimeout(() => {
+                statusEl.textContent = '✅ Camera Ready';
+            }, 3000);
+        }
+
+        // Capture and mark attendance
+        function captureAndMark() {
+            const name = document.getElementById('studentName').value.trim();
+            
+            if (!name) {
+                alert('❌ Please enter the student name!');
+                return;
+            }
+
+            // Check if student is registered
+            const student = students.find(s => s.name.toLowerCase() === name.toLowerCase());
+            if (!student) {
+                alert(`❌ ${name} is not registered! Please register first.`);
+                return;
+            }
+
+            // Check if already marked today
+            const today = new Date().toLocaleDateString();
+            const alreadyMarked = attendanceRecords.find(
+                r => r.studentId === student.id && r.date === today
+            );
+
+            if (alreadyMarked) {
+                alert(`⚠️ ${name}'s attendance is already marked today at ${alreadyMarked.time}!`);
+                return;
+            }
+
+            // Capture image
+            const imageData = captureImage();
+
+            // Mark attendance
+            const record = {
+                studentId: student.id,
+                name: student.name,
+                date: today,
+                time: new Date().toLocaleTimeString(),
+                timestamp: Date.now(),
+                image: imageData
+            };
+
+            attendanceRecords.unshift(record);
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+            
+            showCapturedImage(imageData);
+            statusEl.textContent = `✅ Attendance marked for ${name}!`;
+            statusEl.style.background = '#74b9ff';
+            
+            document.getElementById('studentName').value = '';
+            updateDisplay();
+            
+            setTimeout(() => {
+                statusEl.textContent = '✅ Camera Ready';
+                statusEl.style.background = '#55efc4';
+            }, 3000);
+        }
+
+        // Update display
+        function updateDisplay() {
+            // Update stats
+            document.getElementById('totalRegistered').textContent = students.length;
+            
+            const today = new Date().toLocaleDateString();
+            const todayAttendance = attendanceRecords.filter(r => r.date === today);
+            document.getElementById('totalPresent').textContent = todayAttendance.length;
+            document.getElementById('todayDate').textContent = new Date().getDate();
+
+            // Update attendance list
+            if (attendanceRecords.length === 0) {
+                attendanceListEl.innerHTML = '<div class="empty-state">No attendance records yet</div>';
+                return;
+            }
+
+            attendanceListEl.innerHTML = attendanceRecords.map(record => `
+                <div class="attendance-item">
+                    <div>
+                        <div class="student-name">👤 ${record.name}</div>
+                        <div class="timestamp">📅 ${record.date} • ⏰ ${record.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('⚠️ Are you sure you want to clear ALL data (students and attendance)?')) {
+                students = [];
+                attendanceRecords = [];
+                localStorage.clear();
+                updateDisplay();
+                statusEl.textContent = '🗑️ All data cleared!';
+                setTimeout(() => {
+                    statusEl.textContent = '✅ Camera Ready';
+                }, 2000);
+            }
+        }
+
+        // Initialize
+        window.onload = () => {
+            startCamera();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
